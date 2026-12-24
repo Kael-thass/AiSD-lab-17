@@ -1,0 +1,144 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <memory>
+#include <algorithm>
+using namespace std;
+
+// базовый абстрактный класс
+class Student {
+protected:
+    string name;
+    int course;
+    string faculty;
+public:
+    Student(const string& n, int c, const string& f)
+        : name(n), course(c), faculty(f) {}
+
+    virtual ~Student() {}
+
+    virtual double getAverage() const = 0;
+    virtual string getType() const = 0;
+    virtual void printInfo() const = 0;
+
+    string getName() const { return name; }
+    int getCourse() const { return course; }
+    string getFaculty() const { return faculty; }
+};
+
+class Bachelor : public Student {
+public:
+    Bachelor(const string& n, int c, const string& f)
+        : Student(n, c, f) {}
+
+    double getAverage() const override { return 4.2; }
+    string getType() const override { return "Бакалавр"; }
+
+    void printInfo() const override {
+        cout << "=== Бакалавр ===" << endl;
+        cout << "Имя: " << name << endl;
+        cout << "Курс: " << course << endl;
+        cout << "Факультет: " << faculty << endl;
+        cout << "Средний балл: " << getAverage() << endl;
+    }
+};
+
+class Master : public Student {
+public:
+    Master(const string& n, int c, const string& f)
+        : Student(n, c, f) {}
+
+    double getAverage() const override { return 4.6; }
+    string getType() const override { return "Магистр"; }
+
+    void printInfo() const override {
+        cout << "=== Магистр ===" << endl;
+        cout << "Имя: " << name << endl;
+        cout << "Курс: " << course << endl;
+        cout << "Факультет: " << faculty << endl;
+        cout << "Средний балл: " << getAverage() << endl;
+    }
+};
+
+class Aspirant : public Student {
+public:
+    Aspirant(const string& n, int c, const string& f)
+        : Student(n, c, f) {}
+
+    double getAverage() const override { return 4.8; }
+    string getType() const override { return "Аспирант"; }
+
+    void printInfo() const override {
+        cout << "=== Аспирант ===" << endl;
+        cout << "Имя: " << name << endl;
+        cout << "Курс: " << course << endl;
+        cout << "Факультет: " << faculty << endl;
+        cout << "Средний балл: " << getAverage() << endl;
+    }
+};
+
+// группа студентов
+class Group {
+private:
+    vector<unique_ptr<Student>> students;
+public:
+    void add(unique_ptr<Student> s) {
+        students.push_back(move(s));
+    }
+
+    void showAll() const {
+        if (students.empty()) {
+            cout << "Список пуст" << endl;
+            return;
+        }
+        for (const auto& s : students)
+            s->printInfo();
+    }
+
+    void sortByAverage() {
+        sort(students.begin(), students.end(),
+             [](const unique_ptr<Student>& a, const unique_ptr<Student>& b) {
+                 return a->getAverage() < b->getAverage();
+             });
+        cout << "Отсортировано по среднему баллу" << endl;
+    }
+
+    void findByFaculty(const string& f) const {
+        bool found = false;
+        for (const auto& s : students) {
+            if (s->getFaculty() == f) {
+                s->printInfo();
+                found = true;
+            }
+        }
+        if (!found) cout << "Студенты факультета \"" << f << "\" не найдены" << endl;
+    }
+
+    void clear() {
+        students.clear();
+        cout << "Список очищен" << endl;
+    }
+};
+
+int main() {
+    setlocale(LC_ALL, "ru");
+
+    Group g;
+    g.add(make_unique<Bachelor>("Иванов", 1, "ИТ"));
+    g.add(make_unique<Master>("Петров", 2, "ИТ"));
+    g.add(make_unique<Aspirant>("Сидоров", 3, "МАТ"));
+
+    g.showAll();
+    cout << endl;
+
+    g.sortByAverage();
+    g.showAll();
+    cout << endl;
+
+    g.findByFaculty("ИТ");
+    cout << endl;
+
+    g.clear();
+
+    return 0;
+}
